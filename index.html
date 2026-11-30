@@ -3210,5 +3210,64 @@
         updateWishlistUI();
         updateOrderCount();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://fqoidjdnjohiskfgiwnw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_bdeM-Ylv1R5Wrhb1am-ApA_YogZlxRV";
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function ecoLoadProducts() {
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("প্রোডাক্ট লোড করতে সমস্যা:", error.message);
+      return [];
+    }
+    return data;
+  }
+
+  async function ecoAddProduct(product) {
+    const { data, error } = await db
+      .from("products")
+      .insert([product])
+      .select();
+
+    if (error) {
+      console.error("প্রোডাক্ট যোগ করতে সমস্যা:", error.message);
+      return null;
+    }
+    return data[0];
+  }
+
+  async function ecoUpdateProduct(id, updatedFields) {
+    const { data, error } = await db
+      .from("products")
+      .update(updatedFields)
+      .eq("id", id)
+      .select();
+
+    if (error) {
+      console.error("প্রোডাক্ট আপডেট করতে সমস্যা:", error.message);
+      return null;
+    }
+    return data[0];
+  }
+
+  async function ecoDeleteProduct(id) {
+    const { error } = await db
+      .from("products")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("প্রোডাক্ট ডিলিট করতে সমস্যা:", error.message);
+      return false;
+    }
+    return true;
+  }
+</script>
 </body>
 </html>
