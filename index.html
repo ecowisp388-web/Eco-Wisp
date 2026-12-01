@@ -2925,10 +2925,10 @@ ecoSyncProductsFromDB();
   const desc = document.getElementById("prodDesc").value.trim();
   const fileInput = document.querySelector('#productForm input[type="file"]');
   const selectedFile = fileInput?.files?.[0] || null;
-  if (selectedFile && typeof ecoUploadProductImage === "function"{ 
+  if (selectedFile && typeof ecoUploadProductImage === "function") {
     const uploadedUrl = await ecoUploadProductImage(selectedFile);
     if (uploadedUrl) image = uploadedUrl;
- 
+        }
 const dbPayload = {
     title,
     price,
