@@ -2824,7 +2824,31 @@
                 `;
             }).join("");
         }
+let ecoInitialDbSyncDone = false;
 
+async function ecoSyncProductsFromDB() {
+  if (ecoInitialDbSyncDone || typeof ecoLoadProducts !== "function") return;
+  ecoInitialDbSyncDone = true;
+
+  const rows = await ecoLoadProducts();
+  if (Array.isArray(rows) && rows.length > 0) {
+    products = rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      price: Number(r.price) || 0,
+      oldPrice: Number(r.old_price ?? r.oldPrice) || 0,
+      category: r.category || categories[0] || "হোম ডেকোর",
+      discount: r.discount || "",
+      rating: Number(r.rating) || 4.8,
+      image: r.image_url || r.image || "",
+      desc: r.description ?? r.desc ?? ""
+    }));
+    saveAll();
+    renderProducts();
+  }
+}
+
+ecoSyncProductsFromDB();
         function openProductDetail(id) {
             const p = products.find(item => item.id === id);
             if (!p) return;
@@ -2887,7 +2911,7 @@
             reader.readAsDataURL(file);
         }
 
-        function saveProduct(e) {
+        async function saveProduct(e) {
             e.preventDefault();
             if (!isAdminUnlocked) return;
 
@@ -2897,30 +2921,56 @@
             const oldPrice = Number(document.getElementById("prodOldPrice").value) || 0;
             const category = document.getElementById("prodCategory").value;
             const discount = document.getElementById("prodDiscount").value.trim();
-            const image = document.getElementById("prodImage").value.trim() || "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=600&q=80";
-            const desc = document.getElementById("prodDesc").value.trim();
+            let image = document.getElementById("prodImage").value.trim() || "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=600&q=80";
+  const desc = document.getElementById("prodDesc").value.trim();
+  const fileInput = document.querySelector('#productForm input[type="file"]');
+  const selectedFile = fileInput?.files?.[0] || null;
+  if (selectedFile && typeof ecoUploadProductImage === "function"{ 
+    const uploadedUrl = await ecoUploadProductImage(selectedFile);
+    if (uploadedUrl) image = uploadedUrl;
+ 
+const dbPayload = {
+    title,
+    price,
+    old_price: oldPrice,
+    category,
+    discount,
+    image_url: image,
+    description: desc
+  };
 
-            if (idVal) {
-                const idx = products.findIndex(p => p.id === Number(idVal));
-                if (idx !== -1) {
-                    products[idx] = { ...products[idx], title, price, oldPrice, category, discount, image, desc };
-                }
-                showToast("পণ্য আপডেট হয়েছে!");
-            } else {
-                const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
-                products.unshift({ id: newId, title, price, oldPrice, category, discount, rating: 4.9, image, desc });
-                showToast("নতুন পণ্য যুক্ত হয়েছে!");
-            }
+  if (idVal) {
+    if (typeof ecoUpdateProduct === "function") {
+      await ecoUpdateProduct(Number(idVal), dbPayload);
+    }
+    const idx = products.findIndex((p) => p.id === Number(idVal));
+    if (idx !== -1) {
+      products[idx] = { ...products[idx], title, price, oldPrice, category, discount, image, desc };
+    }
+    showToast("পণ্য আপডেট হয়েছে!");
+  } else {
+    let createdRow = null;
+    if (typeof ecoAddProduct === "function") {
+      createdRow = await ecoAddProduct(dbPayload);
+    }
+    const newId = createdRow?.id ?? (products.length ? Math.max(...products.map((p) => p.id)) + 1 : 1);
+    products.unshift({ id: newId, title, price, oldPrice, category, discount, rating: 4.9, image, desc });
+    showToast("নতুন পণ্য যুক্ত হয়েছে!");
+        }
 
             saveAll();
             renderProducts();
             closeModal("productModal");
         }
 
-        function deleteProduct(id) {
+        async function deleteProduct(id) {
             if (!isAdminUnlocked) return;
             if (!confirm("আপনি কি নিশ্চিতভাবে এই পণ্যটি ডিলিট করতে চান?")) return;
             products = products.filter(p => p.id !== id);
+if (typeof ecoDeleteProduct === "function") {
+  await ecoDeleteProduct(id);
+}
+
             cart = cart.filter(c => c.id !== id);
             wishlist = wishlist.filter(w => w !== id);
             saveAll();
