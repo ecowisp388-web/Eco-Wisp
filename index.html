@@ -2781,49 +2781,49 @@
             else if (sortVal === "rating") list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
             if (list.length === 0) {
-                grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">কোনো পণ্য পাওয়া যায়নি।</p>`;
-                return;
-            }
+  grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">কোনো পণ্য পাওয়া যায়নি।</p>`;
+  return;
+}
 
-            grid.innerHTML = list.map(p => {
-                const isLiked = wishlist.includes(p.id);
-                const adminBtns = isAdminUnlocked ? `
-                    <div class="admin-card-actions" onclick="event.stopPropagation()">
-                        <button class="btn-edit-mini" onclick="openProductModal(${p.id})">এডিট</button>
-                        <button class="btn-del-mini" onclick="deleteProduct(${p.id})">ডিলিট</button>
-                    </div>
-                ` : "";
+grid.innerHTML = list.map(p => {
+  const isLiked = wishlist.includes(p.id);
+  const adminBtns = isAdminUnlocked ? `
+    <div class="admin-card-actions" onclick="event.stopPropagation()">
+      <button class="btn-edit-mini" onclick="openProductModal(${p.id})">এডিট</button>
+      <button class="btn-del-mini" onclick="deleteProduct(${p.id})">ডিলিট</button>
+    </div>
+  ` : "";
 
-                return `
-                    <div class="product-card">
-                        <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
-                            <span class="category-tag">${p.category}</span>
-                            ${p.discount ? `<span class="discount-tag">${p.discount}</span>` : ""}
-                            <button class="like-btn" onclick="event.stopPropagation(); toggleWishlist(${p.id})">${isLiked ? "❤️" : "🤍"}</button>
-                            <img src="${p.image}" alt="${p.title}" loading="lazy">
-                            ${adminBtns}
-                        </div>
-                        <div class="product-info">
-                            <div>
-                                <div class="product-title" onclick="openProductDetail(${p.id})">${p.title}</div>
-                                <div class="product-desc">${p.desc || ""}</div>
-                                <div class="product-rating">⭐ ${p.rating || "4.8"}</div>
-                            </div>
-                            <div>
-                                <div class="price-row">
-                                    <span class="product-price">${formatBDT(p.price)}</span>
-                                    ${p.oldPrice ? `<span class="old-price">${formatBDT(p.oldPrice)}</span>` : ""}
-                                </div>
-                                <div class="card-btn-row">
-                                    <button class="add-cart-btn" onclick="addToCart(${p.id})">কার্টে যোগ করুন</button>
-                                    <button class="details-btn" onclick="openProductDetail(${p.id})">বিস্তারিত</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
+  return `
+    <div class="product-card">
+      <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
+        <span class="category-tag">${escapeHTML(p.category)}</span>
+        ${p.discount ? `<span class="discount-tag">${escapeHTML(p.discount)}</span>` : ""}
+        <button class="like-btn" onclick="event.stopPropagation(); toggleWishlist(${p.id})">${isLiked ? "❤️" : "🤍"}</button>
+        <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.title)}" loading="lazy">
+        ${adminBtns}
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-title" onclick="openProductDetail(${p.id})">${escapeHTML(p.title)}</div>
+          <div class="product-desc">${escapeHTML(p.desc || "")}</div>
+          <div class="product-rating">⭐ ${escapeHTML(p.rating || "4.8")}</div>
+        </div>
+        <div>
+          <div class="price-row">
+            <span class="product-price">${formatBDT(p.price)}</span>
+            ${p.oldPrice ? `<span class="old-price">${formatBDT(p.oldPrice)}</span>` : ""}
+          </div>
+          <div class="card-btn-row">
+            <button class="add-cart-btn" onclick="addToCart(${p.id})">কার্টে যোগ করুন</button>
+            <button class="details-btn" onclick="openProductDetail(${p.id})">বিস্তারিত</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}).join("");
+}
 let ecoInitialDbSyncDone = false;
 
 async function ecoSyncProductsFromDB() {
