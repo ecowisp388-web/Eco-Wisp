@@ -3317,6 +3317,29 @@ if (typeof ecoDeleteProduct === "function") {
     }
     return true;
   }
+    function escapeHTML(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isValidImageFile(file) {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  const maxSize = 2 * 1024 * 1024;
+  if (!file) return false;
+  if (!allowedTypes.includes(file.type)) {
+    showToast("শুধু JPG, PNG বা WEBP ছবি আপলোড করুন!");
+    return false;
+  }
+  if (file.size > maxSize) {
+    showToast("ছবির সাইজ ২ MB-এর কম হতে হবে!");
+    return false;
+  }
+  return true;
+  }
     async function ecoUploadProductImage(file) {
   if (!file) return null;
 
