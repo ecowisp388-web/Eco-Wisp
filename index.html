@@ -3259,6 +3259,72 @@ if (typeof ecoDeleteProduct === "function") {
         updateCartUI();
         updateWishlistUI();
         updateOrderCount();
+            let isAdminUnlocked = false;
+let logoClickCount = 0;
+let logoClickTimer = null;
+const ADMIN_PASS_KEY = "ecowisp_admin_pass_v1";
+
+function getAdminPassword() {
+  return localStorage.getItem(ADMIN_PASS_KEY) || "EcoWisp2026";
+}
+
+function setAdminToolbarVisible(show) {
+  const toolbar = document.getElementById("adminToolbar");
+  if (toolbar) {
+    toolbar.style.display = show ? "flex" : "none";
+  }
+}
+
+const logoTriggerEl = document.getElementById("logoTrigger");
+const adminAuthModalEl = document.getElementById("adminAuthModal");
+const adminPanelModalEl = document.getElementById("adminPanelModal");
+const adminAuthFormEl = adminAuthModalEl ? adminAuthModalEl.querySelector("form") : null;
+const adminPassInputEl = document.getElementById("adminPassInput");
+
+if (logoTriggerEl) {
+  logoTriggerEl.addEventListener("click", () => {
+    logoClickCount += 1;
+    clearTimeout(logoClickTimer);
+    logoClickTimer = setTimeout(() => {
+      logoClickCount = 0;
+    }, 2500);
+
+    if (logoClickCount >= 10) {
+      logoClickCount = 0;
+      if (isAdminUnlocked && adminPanelModalEl) {
+        adminPanelModalEl.classList.add("active");
+      } else if (adminAuthModalEl) {
+        if (adminPassInputEl) adminPassInputEl.value = "";
+        adminAuthModalEl.classList.add("active");
+        if (adminPassInputEl) adminPassInputEl.focus();
+      }
+    }
+  });
+}
+
+if (adminAuthFormEl) {
+  adminAuthFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const entered = adminPassInputEl ? adminPassInputEl.value : "";
+    if (entered === getAdminPassword()) {
+      isAdminUnlocked = true;
+      setAdminToolbarVisible(true);
+      if (adminAuthModalEl) adminAuthModalEl.classList.remove("active");
+      if (adminPanelModalEl) adminPanelModalEl.classList.add("active");
+      if (typeof renderProducts === "function") renderProducts();
+      if (typeof showToast === "function") showToast("অ্যাডমিন মোড আনলক হয়েছে!");
+    } else if (typeof showToast === "function") {
+      showToast("ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।");
+    }
+  });
+}
+
+document.querySelectorAll(".modal-overlay .close-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const overlay = btn.closest(".modal-overlay");
+    if (overlay) overlay.classList.remove("active");
+  });
+});
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
