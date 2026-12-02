@@ -2847,35 +2847,39 @@ async function ecoSyncProductsFromDB() {
     renderProducts();
   }
 }
+        
+function openProductDetail(id) {
+    const p = products.find(item => item.id === id);
+    if (!p) return;
+    const isLiked = wishlist.includes(p.id);
+    const safeTitle = escapeHTML(p.title);
+    const safeCategory = escapeHTML(p.category);
+    const safeImage = escapeHTML(p.image);
+    const safeRating = escapeHTML(p.rating || "4.8");
+    const safeDesc = escapeHTML(p.desc || "প্রিমিয়াম হাতে তৈরি পণ্য।").replace(/\n/g, "<br>");
 
-ecoSyncProductsFromDB();
-        function openProductDetail(id) {
-            const p = products.find(item => item.id === id);
-            if (!p) return;
-            const isLiked = wishlist.includes(p.id);
-            document.getElementById("productDetailContent").innerHTML = `
-                <div class="modal-header">
-                    <h3>${p.title}</h3>
-                    <button class="close-btn" onclick="closeModal('productDetailModal')">✕</button>
-                </div>
-                <img src="${p.image}" alt="${p.title}" style="width:100%; max-height:290px; object-fit:cover; border-radius:14px; margin-bottom:14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <span style="background:var(--bg-soft); padding:4px 12px; border-radius:999px; font-size:0.85rem; font-weight:600;">${p.category}</span>
-                    <span style="color:#D97706; font-weight:700;">⭐ ${p.rating || "4.8"}</span>
-                </div>
-                <p style="color:var(--text-muted); margin-bottom:16px;">${p.desc || "প্রিমিয়াম হাতে তৈরি পণ্য।"}</p>
-                <div class="price-row">
-                    <span class="product-price">${formatBDT(p.price)}</span>
-                    ${p.oldPrice ? `<span class="old-price">${formatBDT(p.oldPrice)}</span>` : ""}
-                </div>
-                <div style="display:flex; gap:10px;">
-                    <button class="btn btn-primary" style="flex:1;" onclick="addToCart(${p.id}); closeModal('productDetailModal');">কার্টে যোগ করুন</button>
-                    <button class="btn btn-secondary" onclick="toggleWishlist(${p.id}); openProductDetail(${p.id});">${isLiked ? "❤️ সেভড" : "🤍 উইশলিস্ট"}</button>
-                </div>
-            `;
-            document.getElementById("productDetailModal").classList.add("active");
+    document.getElementById("productDetailContent").innerHTML = `
+        <div class="modal-header">
+            <h3>${safeTitle}</h3>
+            <button class="close-btn" onclick="closeModal('productDetailModal')">✕</button>
+        </div>
+        <img src="${safeImage}" alt="${safeTitle}" style="width:100%; max-height:290px; object-fit:cover; border-radius:14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="background:var(--bg-soft); padding:4px 12px; border-radius:999px; font-size:0.85rem; font-weight:600;">${safeCategory}</span>
+            <span style="color:#D97706; font-weight:700;">⭐ ${safeRating}</span>
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:16px;">${safeDesc}</p>
+        <div class="price-row">
+            <span class="product-price">${formatBDT(p.price)}</span>
+            ${p.oldPrice ? `<span class="old-price">${formatBDT(p.oldPrice)}</span>` : ""}
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="addToCart(${p.id}); closeModal('productDetailModal');">কার্টে যোগ করুন</button>
+            <button class="btn btn-secondary" onclick="toggleWishlist(${p.id}); openProductDetail(${p.id});">${isLiked ? "❤️ সেভড" : "🤍 উইশলিস্ট"}</button>
+        </div>
+    `;
+    document.getElementById("productDetailModal").classList.add("active");
         }
-
         function openProductModal(editId = null) {
             if (!isAdminUnlocked) return;
             document.getElementById("productForm").reset();
@@ -3368,6 +3372,11 @@ function isValidImageFile(file) {
     .getPublicUrl(filePath);
 
   return data?.publicUrl || null;
+    }
+    if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ecoSyncProductsFromDB);
+  } else {
+    ecoSyncProductsFromDB();
     }
 </script>
 </body>
